@@ -1,20 +1,26 @@
 #!/bin/sh
-# Gradle wrapper alternative: run system Gradle, or download the same
-# distribution listed in gradle-wrapper.properties.
+# Gradle launcher: uses an installed gradle, or downloads the distribution
+# listed in gradle-wrapper.properties (no gradle-wrapper.jar needed).
 set -e
 DIR=$(cd "$(dirname "$0")" && pwd)
 if command -v gradle >/dev/null 2>&1; then
   exec gradle -p "$DIR" "$@"
 fi
-DIST_URL=$(sed -n 's/^distributionUrl=//p' "$DIR/gradle/wrapper/gradle-wrapper.properties" | sed 's/\\://g')
+PROPS="$DIR/gradle/wrapper/gradle-wrapper.properties"
+DIST_URL=$(grep '^distributionUrl=' "$PROPS" | sed 's/^distributionUrl=//' | tr -d '\\')
+if [ -z "$DIST_URL" ]; then
+  echo "gradlew: distributionUrl not found in $PROPS" >&2
+  exit 1
+fi
 DIST_DIR="${GRADLE_USER_HOME:-$HOME/.gradle}"
 VER=$(basename "$DIST_URL" | sed 's/-.*//')
 GRADLE_BIN="$DIST_DIR/gradle-$VER/bin/gradle"
 if [ ! -x "$GRADLE_BIN" ]; then
   mkdir -p "$DIST_DIR"
-  TMP=$(mktemp -u "$DIST_DIR/gradle-$VER-XXXXXX.zip")
+  TMP="$DIST_DIR/gradle-$VER-download-$$.zip"
+  echo "Downloading $DIST_URL"
   curl -fsSL -o "$TMP" "$DIST_URL"
-  unzip -q "$TMP" -d "$DIST_DIR"
+  unzip -q -o "$TMP" -d "$DIST_DIR"
   rm -f "$TMP"
 fi
 exec "$GRADLE_BIN" -p "$DIR" "$@"
