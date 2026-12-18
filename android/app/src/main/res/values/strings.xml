@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AetherCam</string>
+    <string name="title_activity_main">AetherCam</string>
+    <string name="package_name">com.aethercam.app</string>
+    <string name="custom_url_scheme">com.aethercam.app</string>
+</resources>
