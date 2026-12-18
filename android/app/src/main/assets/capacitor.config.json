@@ -1,0 +1,18 @@
+{
+	"appId": "com.aethercam.app",
+	"appName": "AetherCam",
+	"webDir": "dist",
+	"backgroundColor": "#080a0c",
+	"android": {
+		"allowMixedContent": true,
+		"useLegacyBridge": false
+	},
+	"server": {
+		"androidScheme": "https"
+	},
+	"plugins": {
+		"CapacitorHttp": {
+			"enabled": false
+		}
+	}
+}
