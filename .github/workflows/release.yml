@@ -53,8 +53,7 @@ jobs:
           ./gradlew assembleDebug --no-daemon --console=plain > gradle.log 2>&1
           code=$?
           if [ $code -ne 0 ]; then
-            echo "::error title=Gradle failed::$(grep -E 'What went wrong|FAILURE|error:|Could not|not found|> ' gradle.log | head -c 800 | tr '\n' ' ' | sed 's/%/%25/g')"
-            grep -E -B2 -A12 'What went wrong|FAILURE' gradle.log | head -60
+            echo "::error title=Gradle tail::$(tail -c 2500 gradle.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r//g')"
             exit $code
           fi
 
